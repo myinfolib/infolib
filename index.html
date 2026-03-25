@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>InfoLib</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=DM+Mono:ital,wght@0,400;0,500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:     #0d0d0f;
+  --bg2:    #161618;
+  --bg3:    #1e1e22;
+  --bg4:    #26262c;
+  --border: rgba(255,255,255,0.07);
+  --brd2:   rgba(255,255,255,0.13);
+  --t1:     #eaeaec;
+  --t2:     #9292a0;
+  --t3:     #505060;
+  --acc:    #5c7cff;
+  --acc2:   rgba(92,124,255,0.15);
+  --green:  #3dd68c;
+  --gd:     rgba(61,214,140,0.12);
+  --amber:  #f5a623;
+  --ad:     rgba(245,166,35,0.12);
+  --coral:  #f06060;
+  --cod:    rgba(240,96,96,0.12);
+  --sky:    #38bdf8;
+  --skd:    rgba(56,189,248,0.12);
+  --purple: #b57bee;
+  --pud:    rgba(181,123,238,0.12);
+  --teal:   #2dd4bf;
+  --ted:    rgba(45,212,191,0.12);
+  --font:   'Noto Sans KR', sans-serif;
+  --mono:   'DM Mono', monospace;
+  --r:      12px;
+  --rs:     8px;
+  --rnav:   20px;
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  --safe-t: env(safe-area-inset-top, 0px);
+  --nav-h:  64px;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;background:var(--bg);color:var(--t1);font-family:var(--font);font-size:14px;line-height:1.5;overscroll-behavior:none;}
+
+/* ── LAYOUT ── */
+.app{display:flex;flex-direction:column;height:100vh;height:100dvh;max-width:480px;margin:0 auto;position:relative;background:var(--bg);}
+
+/* ── TOP HEADER ── */
+.header{
+  padding: calc(var(--safe-t) + 12px) 16px 10px;
+  background:rgba(13,13,15,0.9);
+  backdrop-filter:blur(20px);
+  -webkit-backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);
+  flex-shrink:0;
+  position:sticky;top:0;z-index:50;
+}
+.header-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
+.header-title{font-size:18px;font-weight:700;letter-spacing:-0.5px;display:flex;align-items:center;gap:8px;}
+.logo-dot{width:8px;height:8px;border-radius:50%;background:var(--acc);display:inline-block;}
+.header-actions{display:flex;gap:6px;}
+.icon-btn{
+  width:36px;height:36px;border-radius:10px;border:1px solid var(--border);
+  background:var(--bg3);color:var(--t2);font-size:16px;
+  display:flex;align-items:center;justify-content:center;cursor:pointer;
+  transition:all .15s;active:background:var(--bg4);
+}
+
+/* search bar */
+.search-bar{
+  display:flex;align-items:center;gap:8px;
+  background:var(--bg3);border:1px solid var(--border);
+  border-radius:var(--rs);padding:8px 12px;
+}
+.search-bar input{
+  flex:1;background:none;border:none;outline:none;color:var(--t1);
+  font-family:var(--font);font-size:13px;
+}
+.search-bar input::placeholder{color:var(--t3);}
+.search-bar .s-icon{color:var(--t3);font-size:14px;flex-shrink:0;}
+
+/* ── SCROLL CONTENT ── */
+.scroll-body{
+  flex:1;overflow-y:auto;overflow-x:hidden;
+  padding:12px 14px calc(var(--nav-h) + var(--safe-b) + 16px);
+  scroll-behavior:smooth;
+  -webkit-overflow-scrolling:touch;
+}
+.scroll-body::-webkit-scrollbar{display:none;}
+
+/* ── STATS STRIP ── */
+.stats-strip{
+  display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px;
+  margin:0 -14px;padding-left:14px;padding-right:14px;
+  scrollbar-width:none;margin-bottom:14px;
+}
+.stats-strip::-webkit-scrollbar{display:none;}
+.stat-pill{
+  flex-shrink:0;background:var(--bg2);border:1px solid var(--border);
+  border-radius:var(--r);padding:10px 14px;min-width:100px;
+}
+.stat-pill .sv{font-size:22px;font-weight:700;font-family:var(--mono);letter-spacing:-1px;line-height:1;}
+.stat-pill .sl{font-size:10px;color:var(--t3);margin-top:3px;font-weight:500;}
+.stat-pill .st{font-size:9px;margin-top:2px;}
+.c-acc{color:var(--acc);}
+.c-grn{color:var(--green);}
+.c-amb{color:var(--amber);}
+.c-sky{color:var(--sky);}
+
+/* ── VIEW TABS ── */
+.view-tabs{
+  display:flex;gap:6px;overflow-x:auto;
+  padding:0 0 12px;scrollbar-width:none;
+}
+.view-tabs::-webkit-scrollbar{display:none;}
+.vtab{
+  flex-shrink:0;padding:6px 14px;border-radius:99px;font-size:12px;font-weight:500;
+  border:1px solid var(--border);background:var(--bg3);color:var(--t2);
+  cursor:pointer;transition:all .15s;white-space:nowrap;
+}
+.vtab.active{background:var(--acc);border-color:var(--acc);color:#fff;}
+
+/* ── WEEK GROUP ── */
+.week-group{margin-bottom:20px;}
+.week-label{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:8px;padding:0 2px;
+}
+.week-title{font-size:11px;font-weight:700;color:var(--t3);letter-spacing:.06em;text-transform:uppercase;}
+.week-count{font-size:10px;font-family:var(--mono);color:var(--t3);background:var(--bg3);padding:2px 8px;border-radius:99px;}
+
+/* ── DOC CARD ── */
+.doc-card{
+  background:var(--bg2);border:1px solid var(--border);
+  border-radius:var(--r);margin-bottom:7px;overflow:hidden;
+  transition:transform .12s, border-color .12s;
+}
+.doc-card:active{transform:scale(0.985);}
+.doc-card.series-card{border-left:2px solid var(--purple);}
+
+.card-row{display:flex;align-items:center;gap:10px;padding:11px 13px;cursor:pointer;}
+
+.ficon{
+  width:36px;height:36px;border-radius:9px;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+  font-size:11px;font-weight:700;letter-spacing:-0.3px;font-family:var(--mono);
+}
+.fi-pdf {background:var(--cod);color:var(--coral);}
+.fi-url {background:var(--skd);color:var(--sky);}
+.fi-xlsx{background:var(--gd); color:var(--green);}
+.fi-docx{background:var(--acc2);color:var(--acc);}
+.fi-hwp {background:var(--ted);color:var(--teal);}
+.fi-pptx{background:var(--ad); color:var(--amber);}
+.fi-ser {background:var(--pud);color:var(--purple);}
+
+.card-info{flex:1;min-width:0;}
+.card-title{
+  font-size:13px;font-weight:500;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  margin-bottom:4px;
+}
+.card-tags{display:flex;align-items:center;gap:5px;flex-wrap:nowrap;overflow:hidden;}
+.tag{
+  display:inline-flex;align-items:center;font-size:10px;font-weight:500;
+  padding:1px 7px;border-radius:99px;white-space:nowrap;flex-shrink:0;
+}
+.tg-inst  {background:var(--bg4);color:var(--t2);}
+.tg-ser   {background:var(--pud);color:var(--purple);}
+.tg-new   {background:var(--gd); color:var(--green);}
+.tg-topic {background:var(--acc2);color:var(--acc);}
+.tg-date  {font-family:var(--mono);font-size:9px;color:var(--t3);padding:0;background:none;}
+
+.card-chevron{color:var(--t3);font-size:12px;flex-shrink:0;transition:transform .2s;}
+.card-chevron.open{transform:rotate(90deg);}
+
+/* series children */
+.series-children{border-top:1px solid var(--border);display:none;}
+.series-children.open{display:block;}
+.child-row{
+  display:flex;align-items:center;gap:10px;
+  padding:9px 13px 9px 22px;
+  border-bottom:1px solid var(--border);
+  cursor:pointer;transition:background .1s;
+}
+.child-row:last-child{border-bottom:none;}
+.child-row:active{background:var(--bg3);}
+.child-ficon{width:26px;height:26px;border-radius:6px;font-size:9px;font-family:var(--mono);font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.child-title{flex:1;font-size:12px;color:var(--t2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.child-date{font-size:10px;color:var(--t3);font-family:var(--mono);flex-shrink:0;}
+.child-dl{width:30px;height:30px;border-radius:8px;border:1px solid var(--border);background:var(--bg3);color:var(--t2);display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0;}
+
+/* ── INSTITUTION VIEW ── */
+.inst-list{display:flex;flex-direction:column;gap:7px;}
+.inst-card{
+  background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);
+  padding:13px 14px;display:flex;align-items:center;gap:12px;cursor:pointer;
+  transition:all .15s;
+}
+.inst-card:active{transform:scale(0.985);}
+.inst-dot{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;}
+.inst-info{flex:1;min-width:0;}
+.inst-name{font-size:13px;font-weight:600;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.inst-sub{font-size:10px;color:var(--t3);display:flex;align-items:center;gap:6px;}
+.inst-count{font-size:16px;font-weight:700;font-family:var(--mono);flex-shrink:0;}
+.inst-bar-wrap{height:2px;background:var(--bg4);border-radius:99px;overflow:hidden;margin-top:5px;}
+.inst-bar-fill{height:100%;border-radius:99px;}
+
+/* ── SERIES VIEW ── */
+.series-list{display:flex;flex-direction:column;gap:7px;}
+.series-card{
+  background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);
+  padding:13px 14px;cursor:pointer;transition:all .15s;
+}
+.series-card:active{transform:scale(0.985);}
+.ser-header{display:flex;align-items:flex-start;gap:10px;margin-bottom:10px;}
+.ser-icon{width:38px;height:38px;border-radius:10px;background:var(--pud);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;}
+.ser-name{font-size:13px;font-weight:700;margin-bottom:2px;}
+.ser-meta{font-size:10px;color:var(--t3);}
+.ser-count{font-size:20px;font-weight:700;font-family:var(--mono);margin-left:auto;flex-shrink:0;}
+.ser-progress{height:3px;background:var(--bg4);border-radius:99px;overflow:hidden;margin-bottom:5px;}
+.ser-bar{height:100%;border-radius:99px;}
+.ser-dates{display:flex;justify-content:space-between;font-size:10px;color:var(--t3);font-family:var(--mono);}
+
+/* ── ALL VIEW ── */
+.all-card{
+  background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);
+  padding:11px 13px;margin-bottom:7px;display:flex;align-items:center;gap:10px;
+  cursor:pointer;transition:all .15s;
+}
+.all-card:active{transform:scale(0.985);}
+
+/* ── FAB ── */
+.fab{
+  position:fixed;right:20px;
+  bottom: calc(var(--nav-h) + var(--safe-b) + 14px);
+  width:52px;height:52px;border-radius:50%;
+  background:var(--acc);border:none;
+  color:#fff;font-size:24px;font-weight:300;
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;z-index:60;
+  box-shadow:0 4px 20px rgba(92,124,255,0.4);
+  transition:transform .15s, box-shadow .15s;
+}
+.fab:active{transform:scale(0.92);box-shadow:0 2px 10px rgba(92,124,255,0.3);}
+
+/* ── BOTTOM NAV ── */
+.bottom-nav{
+  position:fixed;bottom:0;left:50%;transform:translateX(-50%);
+  width:100%;max-width:480px;
+  height:calc(var(--nav-h) + var(--safe-b));
+  padding-bottom:var(--safe-b);
+  background:rgba(13,13,15,0.95);
+  backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);
+  border-top:1px solid var(--border);
+  display:flex;align-items:stretch;z-index:100;
+}
+.nav-item{
+  flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:3px;cursor:pointer;padding-top:4px;
+  color:var(--t3);transition:color .15s;
+}
+.nav-item.active{color:var(--acc);}
+.nav-item .ni{font-size:20px;line-height:1;}
+.nav-item .nl{font-size:9px;font-weight:600;letter-spacing:.02em;}
+.nav-item .nb{
+  font-size:9px;font-family:var(--mono);
+  background:var(--acc2);color:var(--acc);
+  padding:0px 5px;border-radius:99px;margin-top:1px;
+  display:none;
+}
+.nav-item.active .nb{display:block;}
+
+/* ── MODAL ── */
+.modal-backdrop{
+  display:none;position:fixed;inset:0;z-index:200;
+  background:rgba(0,0,0,0.75);backdrop-filter:blur(6px);
+  -webkit-backdrop-filter:blur(6px);
+  align-items:flex-end;justify-content:center;
+}
+.modal-backdrop.open{display:flex;}
+.modal{
+  background:var(--bg2);border:1px solid var(--brd2);
+  border-radius:20px 20px 0 0;
+  width:100%;max-width:480px;
+  max-height:92dvh;overflow-y:auto;
+  animation:slideUp .22s ease;
+  padding-bottom:calc(var(--safe-b) + 8px);
+}
+@keyframes slideUp{from{transform:translateY(40px);opacity:0;}to{transform:none;opacity:1;}}
+.modal-handle{width:36px;height:4px;background:var(--bg4);border-radius:99px;margin:12px auto 16px;}
+.modal-title{font-size:16px;font-weight:700;padding:0 18px 12px;border-bottom:1px solid var(--border);}
+.modal-body{padding:16px 18px;}
+.form-label{display:block;font-size:11px;font-weight:700;color:var(--t3);letter-spacing:.05em;text-transform:uppercase;margin-bottom:6px;}
+.form-input{
+  width:100%;background:var(--bg3);border:1px solid var(--border);
+  border-radius:var(--rs);color:var(--t1);font-family:var(--font);
+  font-size:14px;padding:10px 12px;outline:none;
+  transition:border .15s;-webkit-appearance:none;appearance:none;
+}
+.form-input:focus{border-color:var(--acc);}
+.form-input::placeholder{color:var(--t3);}
+.form-group{margin-bottom:14px;}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;}
+
+/* type grid */
+.type-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:14px;}
+.type-btn{
+  display:flex;flex-direction:column;align-items:center;gap:4px;
+  padding:10px 4px;border-radius:var(--rs);border:1px solid var(--border);
+  background:var(--bg3);cursor:pointer;transition:all .15s;
+}
+.type-btn.sel{border-color:var(--acc);background:var(--acc2);}
+.type-btn .te{font-size:20px;}
+.type-btn .tl{font-size:10px;color:var(--t2);font-weight:500;}
+
+/* upload zone */
+.upload-zone{
+  border:1.5px dashed var(--brd2);border-radius:var(--r);
+  padding:24px;text-align:center;cursor:pointer;
+  background:var(--bg3);transition:all .15s;margin-bottom:14px;
+}
+.upload-zone:active{border-color:var(--acc);background:var(--acc2);}
+.upload-zone .uz-icon{font-size:28px;margin-bottom:6px;}
+.upload-zone p{font-size:12px;color:var(--t3);}
+
+.modal-footer{display:flex;gap:8px;padding:0 18px;margin-top:4px;}
+.btn{
+  flex:1;padding:13px;border-radius:var(--rs);border:1px solid var(--brd2);
+  background:var(--bg3);color:var(--t2);font-family:var(--font);
+  font-size:14px;font-weight:600;cursor:pointer;transition:all .15s;
+}
+.btn.primary{background:var(--acc);border-color:var(--acc);color:#fff;}
+.btn:active{transform:scale(0.97);}
+
+/* ── SECTION EMPTY ── */
+.empty{text-align:center;padding:50px 20px;color:var(--t3);}
+.empty .ei{font-size:36px;margin-bottom:10px;opacity:.4;}
+.empty p{font-size:13px;}
+
+/* ── ANIMATIONS ── */
+@keyframes fadeUp{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:none;}}
+.week-group{animation:fadeUp .2s ease both;}
+.week-group:nth-child(1){animation-delay:.0s;}
+.week-group:nth-child(2){animation-delay:.05s;}
+.week-group:nth-child(3){animation-delay:.1s;}
+.inst-card,.series-card,.all-card{animation:fadeUp .18s ease both;}
+.inst-card:nth-child(1),.series-card:nth-child(1),.all-card:nth-child(1){animation-delay:.0s;}
+.inst-card:nth-child(2),.series-card:nth-child(2),.all-card:nth-child(2){animation-delay:.04s;}
+.inst-card:nth-child(3),.series-card:nth-child(3),.all-card:nth-child(3){animation-delay:.08s;}
+.inst-card:nth-child(4),.series-card:nth-child(4),.all-card:nth-child(4){animation-delay:.12s;}
+.inst-card:nth-child(5),.series-card:nth-child(5),.all-card:nth-child(5){animation-delay:.16s;}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="header-top">
+      <div class="header-title">
+        <span class="logo-dot"></span>InfoLib
+      </div>
+      <div class="header-actions">
+        <div class="icon-btn" onclick="openModal()" title="자료 추가">＋</div>
+        <div class="icon-btn" title="설정">⚙</div>
+      </div>
+    </div>
+    <div class="search-bar">
+      <span class="s-icon">🔍</span>
+      <input type="text" placeholder="제목, 기관, 시리즈, 태그 검색..." oninput="handleSearch(this.value)">
+    </div>
+  </div>
+
+  <!-- SCROLL BODY -->
+  <div class="scroll-body" id="scroll-body">
+    <!-- stats -->
+    <div class="stats-strip" id="stats-strip"></div>
+    <!-- view tabs -->
+    <div class="view-tabs" id="view-tabs">
+      <div class="vtab active" onclick="setView('week',this)">📅 주간</div>
+      <div class="vtab" onclick="setView('inst',this)">🏛 기관</div>
+      <div class="vtab" onclick="setView('series',this)">🔗 시리즈</div>
+      <div class="vtab" onclick="setView('all',this)">🗂 전체</div>
+      <div class="vtab" onclick="filterType('pdf',this)">📄 PDF</div>
+      <div class="vtab" onclick="filterType('url',this)">🔗 URL</div>
+      <div class="vtab" onclick="filterType('xlsx',this)">📊 엑셀</div>
+      <div class="vtab" onclick="filterType('hwp',this)">🗒 한글</div>
+      <div class="vtab" onclick="filterType('pptx',this)">📑 PPT</div>
+    </div>
+    <!-- content -->
+    <div id="content"></div>
+  </div>
+
+  <!-- FAB -->
+  <button class="fab" onclick="openModal()">＋</button>
+
+  <!-- BOTTOM NAV -->
+  <nav class="bottom-nav">
+    <div class="nav-item active" id="nav-week" onclick="setView('week');setNavActive('nav-week')">
+      <span class="ni">📅</span><span class="nl">주간</span><span class="nb">3주</span>
+    </div>
+    <div class="nav-item" id="nav-inst" onclick="setView('inst');setNavActive('nav-inst')">
+      <span class="ni">🏛</span><span class="nl">기관</span><span class="nb">34</span>
+    </div>
+    <div class="nav-item" id="nav-series" onclick="setView('series');setNavActive('nav-series')">
+      <span class="ni">🔗</span><span class="nl">시리즈</span><span class="nb">18</span>
+    </div>
+    <div class="nav-item" id="nav-all" onclick="setView('all');setNavActive('nav-all')">
+      <span class="ni">🗂</span><span class="nl">전체</span><span class="nb">247</span>
+    </div>
+  </nav>
+
+</div><!-- .app -->
+
+<!-- ADD MODAL -->
+<div class="modal-backdrop" id="modal" onclick="backdropClose(event)">
+  <div class="modal" id="modal-box">
+    <div class="modal-handle"></div>
+    <div class="modal-title">새 자료 추가</div>
+    <div class="modal-body">
+
+      <div class="form-group">
+        <div class="form-label">자료 유형</div>
+        <div class="type-grid">
+          <div class="type-btn sel" onclick="selType('pdf',this)"><span class="te">📄</span><span class="tl">PDF</span></div>
+          <div class="type-btn" onclick="selType('url',this)"><span class="te">🔗</span><span class="tl">URL</span></div>
+          <div class="type-btn" onclick="selType('xlsx',this)"><span class="te">📊</span><span class="tl">엑셀</span></div>
+          <div class="type-btn" onclick="selType('docx',this)"><span class="te">📝</span><span class="tl">워드</span></div>
+          <div class="type-btn" onclick="selType('hwp',this)"><span class="te">🗒</span><span class="tl">한글</span></div>
+          <div class="type-btn" onclick="selType('pptx',this)"><span class="te">📑</span><span class="tl">PPT</span></div>
+          <div class="type-btn" onclick="selType('other',this)"><span class="te">📦</span><span class="tl">기타</span></div>
+        </div>
+      </div>
+
+      <div id="url-wrap" style="display:none" class="form-group">
+        <div class="form-label">URL</div>
+        <input type="url" class="form-input" placeholder="https://...">
+      </div>
+      <div id="upload-wrap">
+        <div class="upload-zone" onclick="document.getElementById('fi').click()">
+          <div class="uz-icon">📂</div>
+          <p><strong style="color:var(--t1)">탭하여 파일 선택</strong></p>
+          <p style="margin-top:3px">또는 아래에 Google Drive 링크 입력</p>
+        </div>
+        <input type="file" id="fi" style="display:none" onchange="handleFile(this)">
+      </div>
+
+      <div class="form-group">
+        <div class="form-label">제목</div>
+        <input type="text" class="form-input" id="inp-title" placeholder="자료 제목">
+      </div>
+      <div class="form-row">
+        <div>
+          <div class="form-label">발행 기관</div>
+          <input type="text" class="form-input" id="inp-inst" list="il" placeholder="KDI, KOTRA…">
+          <datalist id="il">
+            <option value="KDI"><option value="KISDI"><option value="KOTRA">
+            <option value="한국은행"><option value="금융감독원"><option value="과기정통부">
+          </datalist>
+        </div>
+        <div>
+          <div class="form-label">시리즈</div>
+          <input type="text" class="form-input" id="inp-ser" list="sl" placeholder="연재명">
+          <datalist id="sl">
+            <option value="글로벌 경제 동향"><option value="AI Brief">
+            <option value="산업통상자원"><option value="반도체 산업 동향">
+          </datalist>
+        </div>
+      </div>
+      <div class="form-row">
+        <div>
+          <div class="form-label">발행일</div>
+          <input type="date" class="form-input" id="inp-pub">
+        </div>
+        <div>
+          <div class="form-label">다운로드일</div>
+          <input type="date" class="form-input" id="inp-dl">
+        </div>
+      </div>
+      <div class="form-group">
+        <div class="form-label">태그</div>
+        <input type="text" class="form-input" placeholder="경제, AI, 정책 (쉼표 구분)">
+      </div>
+      <div class="form-group" style="margin-bottom:0">
+        <div class="form-label">Google Drive 링크</div>
+        <input type="url" class="form-input" placeholder="https://drive.google.com/...">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal()">취소</button>
+      <button class="btn primary" onclick="addDoc()">추가하기</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ─── API 연결 ───
+const API_URL = 'https://script.google.com/macros/s/AKfycbyTbQk_Xo0CQtMGt9b2xCPGrnFO7bFmel1YUSWwJG5qRwwwfT_p9kWXMPnV1HyGUwc2/exec';
+
+// ─── 전역 상태 ───
+let DOCS = [];
+let curView = 'week';
+let selTypeVal = 'pdf';
+let isLoading = false;
+
+// ─── 타입 설정 ───
+const TC = {
+  pdf:{s:'PDF',c:'fi-pdf'}, url:{s:'URL',c:'fi-url'}, xlsx:{s:'XLS',c:'fi-xlsx'},
+  docx:{s:'DOC',c:'fi-docx'}, hwp:{s:'HWP',c:'fi-hwp'}, pptx:{s:'PPT',c:'fi-pptx'},
+  other:{s:'FILE',c:'fi-docx'},
+};
+function tc(t){return TC[t]||TC.other;}
+
+// ─── 주차 계산 ───
+function getWeekLabel(dateStr){
+  if(!dateStr) return '';
+  const d = new Date(dateStr);
+  const year = d.getFullYear();
+  const start = new Date(year, 0, 1);
+  const weekNum = Math.ceil(((d - start) / 86400000 + start.getDay() + 1) / 7);
+  return 'W' + year + '-' + String(weekNum).padStart(2,'0');
+}
+function formatWeekTitle(wkey){
+  // wkey 예: W2025-12
+  const parts = wkey.split('-');
+  if(parts.length < 2) return wkey;
+  const wn = parseInt(parts[parts.length-1]);
+  const mo = Math.ceil(wn / 4.3);
+  const wi = wn % 4 === 0 ? 4 : wn % 4;
+  return mo + '월 ' + wi + '주차';
+}
+
+// ─── Sheets → 앱 데이터 변환 ───
+function sheetRowToDoc(row){
+  return {
+    id:          row.id        || Date.now(),
+    title:       row.title     || '',
+    type:        row.type      || 'pdf',
+    inst:        row.institution || row.inst || '',
+    series:      row.series    || '',
+    pub:         String(row.pub_date  || '').slice(0,10),
+    dl:          String(row.dl_date   || '').slice(0,10),
+    gdrive_link: row.gdrive_link || '',
+    tags:        row.tags ? String(row.tags).split(',').map(t=>t.trim()).filter(Boolean) : [],
+    week:        row.week || getWeekLabel(row.dl_date || row.pub_date),
+  };
+}
+
+// ─── 로딩 UI ───
+function showLoading(){
+  document.getElementById('content').innerHTML =
+    `<div class="empty"><div class="ei" style="animation:spin 1s linear infinite;display:inline-block">⟳</div><p style="margin-top:8px">구글 시트에서 불러오는 중...</p></div>`;
+}
+function showError(msg){
+  document.getElementById('content').innerHTML =
+    `<div class="empty"><div class="ei">⚠️</div><p>${msg}</p>
+     <button class="btn" style="margin-top:12px;flex:none;padding:8px 20px" onclick="loadData()">다시 시도</button></div>`;
+}
+
+// ─── 데이터 불러오기 (Google Sheets) ───
+async function loadData(){
+  if(isLoading) return;
+  isLoading = true;
+  showLoading();
+  try {
+    const res = await fetch(API_URL);
+    const json = await res.json();
+    if(json.ok && Array.isArray(json.data)){
+      DOCS = json.data
+        .filter(r => r.title)        // 빈 행 제거
+        .map(sheetRowToDoc)
+        .reverse();                  // 최신순 정렬
+      renderStats();
+      setView(curView);
+    } else {
+      showError('데이터를 불러오지 못했어요.');
+    }
+  } catch(e){
+    // 네트워크 오류시 샘플 데이터로 대체
+    DOCS = getSampleDocs();
+    renderStats();
+    setView(curView);
+    showToast('⚠️ 오프라인 — 샘플 데이터 표시 중');
+  }
+  isLoading = false;
+}
+
+// ─── 샘플 데이터 (오프라인 / 첫 실행 전) ───
+function getSampleDocs(){
+  return [
+    {id:1,title:'글로벌 경제 동향 2025년 3월호',type:'pdf',inst:'KDI',series:'글로벌 경제 동향',pub:'2025-03-21',dl:'2025-03-22',tags:['경제'],gdrive_link:'',week:'W2025-12'},
+    {id:2,title:'AI Brief 제51호 — 생성 AI 산업 현황',type:'url',inst:'KISDI',series:'AI Brief',pub:'2025-03-20',dl:'2025-03-20',tags:['AI','ICT'],gdrive_link:'',week:'W2025-12'},
+    {id:3,title:'2025 반도체 공급망 현황 분석',type:'pdf',inst:'KOTRA',pub:'2025-03-19',dl:'2025-03-19',tags:['산업'],gdrive_link:'',week:'W2025-12'},
+    {id:4,title:'2025년 1분기 금융시장 동향',type:'xlsx',inst:'한국은행',pub:'2025-03-10',dl:'2025-03-10',tags:['금융'],gdrive_link:'',week:'W2025-11'},
+    {id:5,title:'핀테크 혁신 동향 리포트',type:'url',inst:'금융감독원',pub:'2025-03-06',dl:'2025-03-07',tags:['금융'],gdrive_link:'',week:'W2025-11'},
+  ];
+}
+
+// ─── 토스트 메시지 ───
+function showToast(msg){
+  let t = document.getElementById('toast');
+  if(!t){
+    t = document.createElement('div');
+    t.id = 'toast';
+    t.style.cssText = 'position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:var(--bg4);color:var(--t1);font-size:12px;padding:8px 16px;border-radius:99px;z-index:300;white-space:nowrap;border:1px solid var(--brd2);transition:opacity .3s';
+    document.body.appendChild(t);
+  }
+  t.textContent = msg;
+  t.style.opacity = '1';
+  clearTimeout(t._timer);
+  t._timer = setTimeout(()=>{ t.style.opacity='0'; }, 2500);
+}
+
+// ─── 통계 (실제 데이터 기반) ───
+function renderStats(){
+  const total = DOCS.length;
+  const seriesSet = new Set(DOCS.map(d=>d.series).filter(Boolean));
+  const instSet   = new Set(DOCS.map(d=>d.inst).filter(Boolean));
+  const linkCount = DOCS.filter(d=>d.gdrive_link).length;
+  const linkPct   = total > 0 ? Math.round(linkCount/total*100) : 0;
+
+  // 이번 주 추가된 건수
+  const thisWeek = getWeekLabel(new Date().toISOString().slice(0,10));
+  const thisWeekCount = DOCS.filter(d=>d.week===thisWeek).length;
+
+  document.getElementById('stats-strip').innerHTML=`
+    <div class="stat-pill"><div class="sv c-acc">${total}</div><div class="sl">전체 자료</div><div class="st c-grn">${thisWeekCount>0?'↑ 이번 주 '+thisWeekCount+'건':' '}</div></div>
+    <div class="stat-pill"><div class="sv" style="color:var(--purple)">${seriesSet.size}</div><div class="sl">시리즈</div><div class="st" style="color:var(--t3)">연재물</div></div>
+    <div class="stat-pill"><div class="sv c-amb">${instSet.size}</div><div class="sl">등록 기관</div><div class="st" style="color:var(--t3)"> </div></div>
+    <div class="stat-pill"><div class="sv c-grn">${linkPct}%</div><div class="sl">링크 연결</div><div class="st" style="color:var(--t3)">Drive 연동</div></div>`;
+}
+
+// ─── 주간 뷰 ───
+function renderWeek(docs){
+  if(!docs.length) return `<div class="empty"><div class="ei">📭</div><p>아직 추가된 자료가 없어요<br>＋ 버튼으로 첫 자료를 추가해보세요!</p></div>`;
+  const byW={};
+  docs.forEach(d=>{
+    const k = d.week||'기타';
+    if(!byW[k]) byW[k]=[];
+    byW[k].push(d);
+  });
+  // 최신 주차 먼저
+  const sortedWeeks = Object.keys(byW).sort((a,b)=>b.localeCompare(a));
+  let h='';
+  sortedWeeks.forEach(w=>{
+    const items = byW[w];
+    const serMap={}, singles=[];
+    items.forEach(d=>{
+      if(d.series){if(!serMap[d.series])serMap[d.series]=[];serMap[d.series].push(d);}
+      else singles.push(d);
+    });
+    h+=`<div class="week-group">
+      <div class="week-label">
+        <span class="week-title">${formatWeekTitle(w)}</span>
+        <span class="week-count">${items.length}건</span>
+      </div>`;
+    Object.entries(serMap).forEach(([sname,si])=>{
+      const fid='sc'+String(si[0].id).replace(/\W/g,'');
+      h+=`<div class="doc-card series-card">
+        <div class="card-row" onclick="toggleSer('${fid}',this)">
+          <div class="ficon fi-ser">🔗</div>
+          <div class="card-info">
+            <div class="card-title">${sname}</div>
+            <div class="card-tags">
+              <span class="tag tg-ser">시리즈 ${si.length}편</span>
+              <span class="tag tg-inst">${si[0].inst}</span>
+              ${si[0].tags.slice(0,1).map(t=>`<span class="tag tg-topic">${t}</span>`).join('')}
+            </div>
+          </div>
+          <span class="card-chevron">›</span>
+        </div>
+        <div class="series-children" id="${fid}">`;
+      si.forEach(s=>{
+        const t=tc(s.type);
+        const href = s.gdrive_link ? `onclick="openLink('${s.gdrive_link}')"` : '';
+        h+=`<div class="child-row" ${href}>
+          <div class="ficon child-ficon ${t.c}" style="width:26px;height:26px">${t.s}</div>
+          <span class="child-title">${s.title}</span>
+          <span class="child-date">${(s.pub||'').slice(5)}</span>
+          <div class="child-dl" title="열기">${s.gdrive_link?'↗':'—'}</div>
+        </div>`;
+      });
+      h+=`</div></div>`;
+    });
+    singles.forEach(d=>{
+      const t=tc(d.type);
+      const href = d.gdrive_link ? `onclick="openLink('${d.gdrive_link}')"` : '';
+      h+=`<div class="doc-card">
+        <div class="card-row" ${href}>
+          <div class="ficon ${t.c}">${t.s}</div>
+          <div class="card-info">
+            <div class="card-title">${d.title}</div>
+            <div class="card-tags">
+              <span class="tag tg-inst">${d.inst}</span>
+              ${d.tags.slice(0,1).map(t=>`<span class="tag tg-topic">${t}</span>`).join('')}
+              <span class="tag tg-date">${(d.pub||'').slice(5)}</span>
+            </div>
+          </div>
+          <div class="child-dl">${d.gdrive_link?'↗':'—'}</div>
+        </div>
+      </div>`;
+    });
+    h+='</div>';
+  });
+  return h;
+}
+
+// ─── 기관 뷰 (실제 데이터 집계) ───
+function renderInst(){
+  const map={};
+  DOCS.forEach(d=>{
+    if(!d.inst) return;
+    if(!map[d.inst]) map[d.inst]={name:d.inst,count:0,tags:new Set()};
+    map[d.inst].count++;
+    d.tags.forEach(t=>map[d.inst].tags.add(t));
+  });
+  const list = Object.values(map).sort((a,b)=>b.count-a.count);
+  if(!list.length) return `<div class="empty"><div class="ei">🏛</div><p>등록된 기관이 없어요</p></div>`;
+  const max = list[0].count;
+  const COLORS=['var(--acc)','var(--amber)','var(--green)','var(--coral)','var(--sky)','var(--teal)','var(--purple)'];
+  return '<div class="inst-list">'+list.map((inst,i)=>`
+    <div class="inst-card">
+      <div class="inst-dot" style="background:rgba(255,255,255,0.06);font-size:20px">🏛</div>
+      <div class="inst-info">
+        <div class="inst-name">${inst.name}</div>
+        <div class="inst-sub">
+          ${[...inst.tags].slice(0,3).map(t=>`<span class="tag tg-topic" style="padding:1px 5px">${t}</span>`).join('')}
+        </div>
+        <div class="inst-bar-wrap"><div class="inst-bar-fill" style="width:${Math.round(inst.count/max*100)}%;background:${COLORS[i%COLORS.length]}"></div></div>
+      </div>
+      <div class="inst-count" style="color:${COLORS[i%COLORS.length]}">${inst.count}</div>
+    </div>`).join('')+'</div>';
+}
+
+// ─── 시리즈 뷰 (실제 데이터 집계) ───
+function renderSeries(){
+  const map={};
+  DOCS.forEach(d=>{
+    if(!d.series) return;
+    if(!map[d.series]) map[d.series]={name:d.series,inst:d.inst,count:0,last:''};
+    map[d.series].count++;
+    if(d.dl > map[d.series].last) map[d.series].last = d.dl;
+  });
+  const list = Object.values(map).sort((a,b)=>b.count-a.count);
+  if(!list.length) return `<div class="empty"><div class="ei">🔗</div><p>등록된 시리즈가 없어요<br>자료 추가 시 시리즈명을 입력하면 자동으로 묶여요</p></div>`;
+  const COLORS=['var(--acc)','var(--amber)','var(--green)','var(--coral)','var(--sky)','var(--teal)','var(--purple)'];
+  const maxCnt = list[0].count;
+  return '<div class="series-list">'+list.map((s,i)=>`
+    <div class="series-card">
+      <div class="ser-header">
+        <div class="ser-icon">🔗</div>
+        <div style="flex:1;min-width:0">
+          <div class="ser-name">${s.name}</div>
+          <div class="ser-meta">${s.inst}</div>
+        </div>
+        <div class="ser-count" style="color:${COLORS[i%COLORS.length]}">${s.count}<br><span style="font-size:10px;color:var(--t3);font-weight:400">편</span></div>
+      </div>
+      <div class="ser-progress"><div class="ser-bar" style="width:${Math.round(s.count/maxCnt*100)}%;background:${COLORS[i%COLORS.length]}"></div></div>
+      <div class="ser-dates"><span>최근 ${(s.last||'').slice(5)||'—'}</span><span style="color:var(--t3)">총 ${s.count}편 수집</span></div>
+    </div>`).join('')+'</div>';
+}
+
+// ─── 전체 뷰 ───
+function renderAll(docs){
+  if(!docs.length) return `<div class="empty"><div class="ei">🗂</div><p>자료가 없습니다</p></div>`;
+  return docs.map(d=>{
+    const t=tc(d.type);
+    const href = d.gdrive_link ? `onclick="openLink('${d.gdrive_link}')"` : '';
+    return`<div class="all-card" ${href}>
+      <div class="ficon ${t.c}">${t.s}</div>
+      <div class="card-info">
+        <div class="card-title">${d.title}</div>
+        <div class="card-tags">
+          <span class="tag tg-inst">${d.inst}</span>
+          ${d.series?`<span class="tag tg-ser">${d.series}</span>`:''}
+          ${d.tags.slice(0,1).map(t=>`<span class="tag tg-topic">${t}</span>`).join('')}
+          <span class="tag tg-date">${(d.pub||'').slice(5)}</span>
+        </div>
+      </div>
+      <div class="child-dl">${d.gdrive_link?'↗':'—'}</div>
+    </div>`;
+  }).join('');
+}
+
+// ─── 링크 열기 ───
+function openLink(url){
+  if(url) window.open(url, '_blank');
+}
+
+// ─── 뷰 전환 ───
+function setView(v,tabEl){
+  curView=v;
+  if(tabEl){
+    document.querySelectorAll('.vtab').forEach(t=>t.classList.remove('active'));
+    tabEl.classList.add('active');
+  }
+  const c=document.getElementById('content');
+  if(v==='week')        c.innerHTML=renderWeek(DOCS);
+  else if(v==='inst')   c.innerHTML=renderInst();
+  else if(v==='series') c.innerHTML=renderSeries();
+  else if(v==='all')    c.innerHTML=renderAll(DOCS);
+  document.getElementById('scroll-body').scrollTop=0;
+}
+
+function filterType(t,el){
+  curView='all';
+  document.querySelectorAll('.vtab').forEach(v=>v.classList.remove('active'));
+  if(el)el.classList.add('active');
+  const filtered=DOCS.filter(d=>d.type===t);
+  document.getElementById('content').innerHTML=renderAll(filtered);
+  document.getElementById('scroll-body').scrollTop=0;
+}
+
+function setNavActive(id){
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+// ─── 검색 ───
+function handleSearch(q){
+  if(!q){setView(curView);return;}
+  q=q.toLowerCase();
+  const f=DOCS.filter(d=>
+    d.title.toLowerCase().includes(q)||
+    d.inst.toLowerCase().includes(q)||
+    (d.series||'').toLowerCase().includes(q)||
+    d.tags.some(t=>t.toLowerCase().includes(q))
+  );
+  document.getElementById('content').innerHTML=
+    `<div style="font-size:11px;color:var(--t3);margin-bottom:10px">"${q}" 검색결과 ${f.length}건</div>`+renderAll(f);
+}
+
+// ─── 시리즈 토글 ───
+function toggleSer(id,row){
+  const el=document.getElementById(id);
+  const ch=row.querySelector('.card-chevron');
+  const open=el.classList.toggle('open');
+  if(ch)ch.classList.toggle('open',open);
+}
+
+// ─── 모달 ───
+function openModal(){
+  document.getElementById('modal').classList.add('open');
+  const today=new Date().toISOString().split('T')[0];
+  document.getElementById('inp-dl').value=today;
+}
+function closeModal(){
+  document.getElementById('modal').classList.remove('open');
+  // 폼 초기화
+  document.getElementById('inp-title').value='';
+  document.getElementById('inp-inst').value='';
+  document.getElementById('inp-ser').value='';
+  document.getElementById('inp-pub').value='';
+}
+function backdropClose(e){if(e.target===document.getElementById('modal'))closeModal();}
+
+function selType(t,el){
+  selTypeVal=t;
+  document.querySelectorAll('.type-btn').forEach(b=>b.classList.remove('sel'));
+  el.classList.add('sel');
+  document.getElementById('url-wrap').style.display=t==='url'?'block':'none';
+  document.getElementById('upload-wrap').style.display=t==='url'?'none':'block';
+}
+
+function handleFile(input){
+  if(!input.files[0])return;
+  const name=input.files[0].name.replace(/\.[^.]+$/,'');
+  const ti=document.getElementById('inp-title');
+  if(!ti.value) ti.value=name;
+}
+
+// ─── 자료 추가 → Google Sheets 저장 ───
+async function addDoc(){
+  const title = document.getElementById('inp-title').value.trim();
+  if(!title){showToast('⚠️ 제목을 입력해주세요');return;}
+
+  const btn = document.querySelector('.modal-footer .btn.primary');
+  btn.textContent = '저장 중...';
+  btn.disabled = true;
+
+  const today = new Date().toISOString().slice(0,10);
+  const newDoc = {
+    title,
+    type:        selTypeVal,
+    inst:        document.getElementById('inp-inst').value.trim()||'미분류',
+    series:      document.getElementById('inp-ser').value.trim()||'',
+    pub_date:    document.getElementById('inp-pub').value||today,
+    dl_date:     document.getElementById('inp-dl').value||today,
+    gdrive_link: document.getElementById('inp-gdrive') ? document.getElementById('inp-gdrive').value.trim() : '',
+    tags:        document.getElementById('inp-tags') ? document.getElementById('inp-tags').value.split(',').map(t=>t.trim()).filter(Boolean) : [],
+    week:        getWeekLabel(document.getElementById('inp-dl').value||today),
+  };
+
+  try {
+    await fetch(API_URL, {
+      method:'POST',
+      body: JSON.stringify(newDoc),
+    });
+    // 로컬에도 즉시 반영
+    DOCS.unshift(sheetRowToDoc({...newDoc, id:Date.now()}));
+    closeModal();
+    renderStats();
+    setView(curView);
+    showToast('✅ 구글 시트에 저장됐어요!');
+  } catch(e){
+    // 오프라인이면 로컬만 추가
+    DOCS.unshift(sheetRowToDoc({...newDoc, id:Date.now()}));
+    closeModal();
+    renderStats();
+    setView(curView);
+    showToast('⚠️ 오프라인 — 로컬에만 저장됨');
+  }
+
+  btn.textContent = '추가하기';
+  btn.disabled = false;
+}
+
+// ─── CSS 추가 ───
+const style = document.createElement('style');
+style.textContent = `
+  @keyframes spin{to{transform:rotate(360deg);}}
+  .child-row{cursor:pointer;}
+  .all-card{cursor:pointer;}
+`;
+document.head.appendChild(style);
+
+// ─── 태그·Drive 입력 필드 id 추가 ───
+document.addEventListener('DOMContentLoaded', ()=>{
+  const tagsInput = document.querySelector('.modal-body input[placeholder*="태그"]');
+  if(tagsInput) tagsInput.id = 'inp-tags';
+  const driveInput = document.querySelector('.modal-body input[placeholder*="drive"]');
+  if(driveInput) driveInput.id = 'inp-gdrive';
+});
+
+// ─── 시작 ───
+renderStats();
+showLoading();
+loadData();
+</script>
+</body>
+</html>
